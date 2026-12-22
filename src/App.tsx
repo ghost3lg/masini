@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
-import { supabase, ADMIN_PASSWORD, type CarListing, type NewListing } from './lib/supabase';
+import { supabase, supabaseConfigured, ADMIN_PASSWORD, type CarListing, type NewListing } from './lib/supabase';
 import { Car, Phone, Eye, EyeOff, X, Plus, Trash2, LogOut, Search, Fuel, Gauge, Calendar, Cog, MapPin, ShieldCheck } from 'lucide-react';
 
 const HERO_IMAGE = 'https://images.pexels.com/photos/12700837/pexels-photo-12700837.jpeg?auto=compress&cs=tinysrgb&h=650&w=940';
@@ -164,6 +164,12 @@ export default function App() {
   const fetchListings = useCallback(async () => {
     setLoading(true);
     setError(null);
+    if (!supabaseConfigured) {
+      setError('Conexiunea la baza de date nu este configurata. Verifica variabilele VITE_SUPABASE_URL si VITE_SUPABASE_ANON_KEY.');
+      setListings([]);
+      setLoading(false);
+      return;
+    }
     const { data, error: err } = await supabase
       .from('car_listings')
       .select('*')
